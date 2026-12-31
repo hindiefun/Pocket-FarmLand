@@ -2676,6 +2676,16 @@ function fnfMissSfx(){
 function fnfTick(t,hi){sTone('square',hi?1320:880,t,.07,.12,FR.mus,{a:.001})}
 
 // ---------- запуск уровня ----------
+function notifyEventStart(kind,week){
+ const initData=telegramInitData();
+ if(!initData)return;
+ fetch(CLOUD_API+'/api/event-start',{
+  method:'POST',
+  keepalive:true,
+  headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData},
+  body:JSON.stringify({kind,week:String(week)})
+ }).then(r=>{if(!r.ok)console.warn('[Event notification]',r.status)}).catch(e=>console.warn('[Event notification]',e));
+}
 function noTickets(){
   if((S.tickets||0)>0)return false;
   plate({icon:'🎟',tag:'СОБЫТИЯ',title:'Нет билетов',desc:'Купи билеты за кристаллы в магазине или выбей их из ящика.',btn:'Понятно'});return true;
@@ -2714,6 +2724,7 @@ async function fnfStart(i){
  FR.total=notes.length;
    if(FR.i!==i||(S.tickets||0)<1){FR=null;return}
   S.tickets--;scheduleCloudSave();
+  notifyEventStart('rap',week);
   fnfRun=true;bg.pause();
  const f=$('fnf');f.classList.add('on','play');
  $('fnfLv').textContent='БОСС '+(i+1)+' · ЭТАП '+L.stage+' ИЗ 3';$('fnfNm').textContent=L.name;$('fnfField').dataset.level=String(i+1);$('fnfStage').dataset.level=String(i+1);$('fnfStage').classList.remove('sweating');$('fnfFx').innerHTML='';
@@ -5004,7 +5015,7 @@ function spawnU(def,team,x,y){const m=team?G.mult:1;G.u.push({def,team,x,y,tg:nu
 function start(){
  if(G||fnfRun||noTickets()||!fnfClock().on||evKind(fnfClock().week)!=='gw')return;
  const k=prog().n;if(k>=15)return;
- S.tickets--;scheduleCloudSave();fnfRun=true;bg.pause();
+ S.tickets--;scheduleCloudSave();notifyEventStart('gw',FNF.gw.w);fnfRun=true;bg.pause();
  const car=(team,y,hp)=>({car:1,team,x:180,y,hp,max:hp,hit:0});
  const gun=(team,x,y,d)=>({gun:1,team,x,y,d,t:0,def:{r:135,cd:.9}});
  G={k,week:FNF.gw.w,mult:.88+k*.045,u:[],fx:[],lin:5,el:3,time:150,ult:[0,0],warn:1.5,sel:null,drag:null,ghost:null,next:null,shake:0,last:performance.now(),
