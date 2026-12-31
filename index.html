@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><title>Ivan: Путь к успеху</title>
+<html lang="ru"><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0"><meta charset="utf-8"><title>Ivan: Путь к успеху</title>
 <meta name="claude:search" content="Браузерная инди-игра «Ivan: Путь к успеху» — симулятор репера. Записывай треки под музыку в студии, следи за шкалой морали, читай комментарии, покупай кепку и пиво, переживай случайные события, играй в казино (кубик, русская рулетка вдвоём по коду), смотри лидерборд по деньгам и популярности, настраивай громкость в настройках. Тёмный уличный стиль.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1260,6 +1263,35 @@ box-shadow:inset 0 0 26px 8px #0006,inset 0 0 0 1px color-mix(in srgb,var(--rari
 .tmr .hand{transform-origin:12px 12px;animation:tick 2s steps(12) infinite}
 @keyframes tick{to{transform:rotate(360deg)}}
 #qList .qt{flex:none;position:relative;display:flex;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--q) 24%,#1a1228),#181122 70%);border:1px solid color-mix(in srgb,var(--q) 55%,transparent);text-align:left;color:#f7f0ff;animation:qin .35s backwards}
+/* Featured referral quest: compact, while remaining visually distinct */
+#qList .qt.referral-feature{border:1.5px solid #54dcff;background:linear-gradient(115deg,#15364a 0%,#19172f 58%,#24172f 100%);box-shadow:inset 0 0 20px #42d7ff18,0 0 0 1px #42d7ff20,0 5px 16px #0005;border-radius:17px}
+#qList .qt.referral-feature .qm{padding:9px 10px}
+#qList .qt.referral-feature .qh{gap:8px}
+#qList .qt.referral-feature .qh svg{flex-basis:30px;height:30px;padding:5px;border-radius:9px;box-shadow:0 0 12px #42d7ff35}
+#qList .qt.referral-feature .qh b{font-size:13px}
+#qList .qt.referral-feature small{font-size:11px;line-height:1.25}
+#qList .qt.referral-feature .eq{height:15px;margin:6px 0 4px;gap:2px}
+#qList .qt.referral-feature .st{flex-basis:76px;padding:6px;gap:5px;border-left-style:solid}
+#qList .qt.referral-feature .st b{font-size:19px!important;color:#fff}
+#qList .qt.referral-feature button{padding:9px 10px;font-size:12px;border-radius:10px}
+/* Extra compact mobile layout: keep the featured invite quest above the fold. */
+#qList .qt.referral-feature{border-width:2px;border-radius:15px;box-shadow:inset 0 0 16px #42d7ff20,0 0 0 1px #42d7ff30,0 4px 13px #0006}
+#qList .qt.referral-feature .qm{padding:7px 8px}
+#qList .qt.referral-feature .qh{gap:7px}
+#qList .qt.referral-feature .qh svg{flex-basis:26px;height:26px;padding:4px}
+#qList .qt.referral-feature .qh b{font-size:12px}
+#qList .qt.referral-feature .qm>small:first-of-type{display:none}
+#qList .qt.referral-feature .qm>div[style*="font-weight:800"]{margin-top:4px!important;font-size:12px!important;line-height:1.15}
+#qList .qt.referral-feature .eq{height:9px;margin:4px 0 3px;gap:2px}
+#qList .qt.referral-feature .qm>small{font-size:10px;line-height:1.15}
+#qList .qt.referral-feature .st{flex-basis:65px;padding:5px;gap:3px}
+#qList .qt.referral-feature .st b{font-size:17px!important}
+#qList .qt.referral-feature .st small{font-size:9px}
+#qList .qt.referral-feature .st svg{width:42px;height:42px}
+#qList .qt.referral-feature .qm>div[style*="display:flex"]{gap:6px!important;margin-top:6px!important}
+#qList .qt.referral-feature button{min-height:31px;padding:6px 8px;font-size:11px;border-radius:9px}
+@media(max-height:740px){#qList .qt.referral-feature .qm{padding:6px 8px}#qList .qt.referral-feature .eq{height:7px;margin:3px 0 2px}#qList .qt.referral-feature button{min-height:29px;padding:5px 7px}}
+
 .qt .qm{flex:1;min-width:0;padding:12px}
 .qt .qh{display:flex;gap:10px;align-items:center}
 .qt .qh svg{flex:0 0 34px;height:34px;padding:6px;border-radius:10px;background:var(--q);fill:none;stroke:#140d1f;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -4354,6 +4386,44 @@ document.querySelector('.top').insertAdjacentHTML('afterend','<button id="road">
 $('app').insertAdjacentHTML('beforeend','<div class="fm" id="fameO"><div class="sh"><span>🏆 ДОРОГА К СЛАВЕ</span><span id="fp"></span></div><div id="fl"></div><button class="alt" id="fx2">Назад</button></div><div class="fm" id="chestO"><div id="ct"></div><div id="cx"></div><div id="cs"></div><div id="cl"></div></div>');
 $('road').insertAdjacentHTML('beforebegin','<div id="hud"></div>');$('hud').append($('road'),$('hpc'));
 $('hpc').querySelector('.lbl span').textContent='❤ Мораль';
+/* Пригласи друзей: сервер считает уникальные новые запуски бота. */
+let referralData={count:0,claimed:[]},referralLoading=false;
+async function referralRequest(body){
+ const init=telegramInitData();
+ if(!init)throw new Error('Открой игру через Telegram');
+ const res=await fetch(CLOUD_API+'/api/referrals',{
+  method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':init},
+  body:JSON.stringify(body||{})
+ });
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||!data.success)throw new Error(data.error||'Не удалось получить данные приглашений');
+ return data;
+}
+async function refreshReferrals(){
+ try{const data=await referralRequest({action:'status'});referralData={count:Number(data.count)||0,claimed:Array.isArray(data.claimed)?data.claimed:[]};qPaint()}
+ catch(e){console.warn('[Referrals]',e.message)}
+}
+function shareReferralLink(){
+ const id=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.id;
+ if(!id){alert('Открой игру через Telegram, чтобы получить ссылку.');return}
+ const link='https://t.me/ivangame5g_bot?start=ref_'+id;
+ const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Залетай в Ivan: Путь К Успеху!');
+ try{Telegram.WebApp.openTelegramLink(share)}catch(e){location.href=share}
+}
+async function claimReferral(milestone,button){
+ if(referralLoading)return;
+ referralLoading=true;if(button)button.disabled=true;
+ try{
+  const data=await referralRequest({action:'claim',milestone});
+  if(data.already){referralData.claimed=[...new Set([...referralData.claimed,milestone])];qPaint();return}
+  if(!data.success)throw new Error(data.error||'Награда недоступна');
+  referralData.claimed=[...new Set([...referralData.claimed,milestone])];
+  S.boxes=[...(S.boxes||[]),Number(data.reward)];
+  scheduleCloudSave();ui();qPaint();
+  setTimeout(()=>openEventBox(),250);
+ }catch(e){alert(e.message||'Не удалось забрать награду');if(button)button.disabled=false}
+ finally{referralLoading=false;qPaint()}
+}
 /* недельные квесты */
 const QUESTS=[['in','Заходить в игру 3 разных дня',3,'b',0,0],['rec','Записать 20 треков',20,'g',3,0],['dc','Сыграть в кубик 30 раз',30,'g',4,500],['li','Набрать прослушивания',0,'b',0,0],['bj','Выиграть в блекджек 20 раз',20,'b',0,500],['cz','Сыграть в казино 30 раз',30,'g',3,500]];
 /* смена набора: понедельник 10:00 МСК (07:00 UTC) */
@@ -4380,19 +4450,28 @@ function qPaint(){
  const w=week();
  if(!$('qLeft').firstChild)$('qLeft').innerHTML=tmr(0);
  const t=$('qLeft').firstChild;t.dataset.to=Q0+(qNum()+1)*QW;t.lastChild.textContent=tmrText(+t.dataset.to);
- const html=qSet().map((x,n)=>{const[k,name,,type,g,need]=x,max=qGoal(x),v=Math.min(max,w.p[k]||0),done=w.c.includes(k),lock=S.pop<need,go=!lock&&qReady(x),
+ const friendCount=Math.max(0,Number(referralData.count)||0),friendClaimed=referralData.claimed||[];
+ const firstClaimed=friendClaimed.includes(3),secondClaimed=friendClaimed.includes(5);
+ const stageDone=firstClaimed&&secondClaimed,goal=firstClaimed?5:3,reward=firstClaimed?2:1,rewardName=firstClaimed?'Эпический ящик':'Редкий ящик';
+ const progress=Math.min(goal,friendCount),ready=friendCount>=goal&&!((goal===3&&firstClaimed)||(goal===5&&secondClaimed));
+ const referralHtml=`<div class="qt referral-feature ${ready?'go':''} ${stageDone?'done':''}" style="--q:#42d7ff"><div class="qm"><div class="qh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M20 8v6M23 11h-6"/></svg><b>Пригласи друзей в Ivan</b></div><small>Приглашай новых игроков по своей ссылке. Засчитываются только новые пользователи бота.</small><div style="margin-top:10px;font-weight:800;font-size:14px">${stageDone?'Все этапы выполнены!':`Этап ${firstClaimed?'2':'1'}: пригласи ${goal} друзей`}</div><div class="eq">${Array.from({length:20},(_,j)=>`<i class="${j<Math.floor(progress/goal*20)?'on':''}" style="height:${45+55*Math.abs(Math.sin(j*1.7))}%"></i>`).join('')}</div><small>${stageDone?'Обе награды получены':`${progress} из ${goal} приглашено · награда: ${rewardName}`}</small><div style="display:flex;gap:8px;margin-top:9px;align-items:center"><button data-ref-share style="flex:1;min-width:0">Пригласить друзей</button>${ready?`<button data-ref-claim="${goal}" style="flex:1;min-width:0">Забрать награду</button>`:''}</div></div><div class="st"><b style="font-size:20px">${friendCount}</b><small>приглашено</small>${!stageDone?boxArt(reward,0):'<small>✓ Получено</small>'}</div></div>`;
+ const html=referralHtml+qSet().map((x,n)=>{const[k,name,,type,g,need]=x,max=qGoal(x),v=Math.min(max,w.p[k]||0),done=w.c.includes(k),lock=S.pop<need,go=!lock&&qReady(x),
   wait=!done&&!lock&&v<max&&(w.d.n[k]||0)>=(k==='in'?1:Math.ceil(max/2)),on=v?Math.max(1,Math.floor(v/max*20)):0;
   return `<div class="qt ${go?'go':''} ${done?'done':''} ${lock?'lock':''}" style="--q:${QC[k]};animation-delay:${n*.08}s"><div class="qm"><div class="qh"><svg viewBox="0 0 24 24" aria-hidden="true">${QI[k]}</svg><b>${name}</b></div>
   <div class="eq">${Array.from({length:20},(_,i)=>`<i class="${i<on?'on':''}" style="height:${45+55*Math.abs(Math.sin(i*1.7+n))}%;animation-delay:-${i%5*.17}s"></i>`).join('')}</div>
   <small>${lock?'Откроется на '+need+' славы':fmt(v)+' из '+fmt(max)+(wait?'. На сегодня всё':'')}</small></div>
   <div class="st">${type==='b'?boxArt(0,0):`<span class="rg">${GEM}+${g}</span>`}${done?'<small>Получено ✓</small>':go?`<button data-q="${k}">Забрать</button>`:''}</div></div>`}).join('');
- if(html.replace(/bx\d+/g,'')!==qLast){qLast=html.replace(/bx\d+/g,'');$('qList').innerHTML=html}
+ const clean=html.replace(/bx\d+/g,'');
+ if(clean!==qLast){qLast=clean;$('qList').innerHTML=html}
 }
 let qLast='';
 const QC={in:'#ffd23f',rec:'#ff5c8a',dc:'#4be38a',li:'#35d9ff',bj:'#ff8a3d',cz:'#b784ff'};
 const QI={in:'<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>',rec:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',dc:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h.1M16 16h.1M12 12h.1"/>',li:'<path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM17 15h3v5h-3z"/>',bj:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l3 4-3 4-3-4z"/>',cz:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>'};
-window.openQuests=()=>{if(S.busy)return;$('questO').classList.add('on');qPaint()};
-$('qList').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=QUESTS.find(q=>q[0]===b.dataset.q);if(!x||!qReady(x))return;week().c.push(x[0]);
+window.openQuests=()=>{if(S.busy)return;$('questO').classList.add('on');qPaint();refreshReferrals()};
+$('qList').onclick=e=>{
+ const share=e.target.closest('[data-ref-share]');if(share){shareReferralLink();return}
+ const ref=e.target.closest('[data-ref-claim]');if(ref){claimReferral(Number(ref.dataset.refClaim),ref);return}
+ const b=e.target.closest('[data-q]');if(!b)return;const x=QUESTS.find(q=>q[0]===b.dataset.q);if(!x||!qReady(x))return;week().c.push(x[0]);
  if(x[3]==='b'){S.chests=(S.chests||0)+1;ui();qPaint();openChest()}else{S.gems=(S.gems||0)+x[4];ui();qPaint();reward('g',x[4])}scheduleCloudSave()};
 function paint(){
  qPaint();
